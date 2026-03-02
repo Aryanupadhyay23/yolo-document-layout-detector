@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>YOLO Document Layout Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>YOLO Document Layout Detector</h1>
+
+    <form id="uploadForm" class="upload-card">
+        <input type="file" id="imageInput" name="image" accept="image/*" required>
+        <button type="submit">Detect</button>
+    </form>
+
+    <div class="image-wrapper">
+
+        <div class="image-box">
+            <h3>Original Image</h3>
+            <img id="originalImage">
+        </div>
+
+        <div class="image-box">
+            <h3>Predicted Image</h3>
+            <img id="resultImage">
+        </div>
+
+    </div>
+
+    <div class="detection-section">
+        <h2>Detection Details</h2>
+        <pre id="detectionOutput"></pre>
+    </div>
+
+</div>
+
+<script>
+document.getElementById("uploadForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const fileInput = document.getElementById("imageInput");
+    const file = fileInput.files[0];
+
+    if (!file) {
+        alert("Please select an image.");
+        return;
+    }
+
+    document.getElementById("originalImage").src = URL.createObjectURL(file);
+
+    const formData = new FormData();
+    formData.append("image", file);
+
+    const response = await fetch("/predict", {
+        method: "POST",
+        body: formData
+    });
+
+    if (!response.ok) {
+        alert("Prediction failed");
+        return;
+    }
+
+    const detectionResults = JSON.parse(
+        response.headers.get("Detection-Results") || "[]"
+    );
+
+    document.getElementById("detectionOutput").textContent =
+        JSON.stringify(detectionResults, null, 2);
+
+    const blob = await response.blob();
+    document.getElementById("resultImage").src =
+        URL.createObjectURL(blob);
+});
+</script>
+
+</body>
+</html>

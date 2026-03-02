@@ -1,0 +1,6 @@
+myenv
+pycache
+*.pyc
+*.pyo
+*.pyd
+.git
